@@ -43,7 +43,6 @@ def setup_mysql_dwh():
 
     cur.execute("CREATE SCHEMA IF NOT EXISTS s_sql_dm;")
 
-    # Таблицы
     cur.execute("""
     CREATE TABLE IF NOT EXISTS s_sql_dm.t_dm_stg_task (
         order_id VARCHAR(255) PRIMARY KEY,

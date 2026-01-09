@@ -1,7 +1,6 @@
 version: '3.8'
 
 services:
-  # Сервис PostgreSQL
   postgres:
     image: postgres:13
     environment:
@@ -11,8 +10,6 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      # Можно добавить SQL-скрипты для инициализации, если нужно
-      # - ./sql/init_postgres.sql:/docker-entrypoint-initdb.d/init.sql
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
@@ -20,7 +17,6 @@ services:
       timeout: 5s
       retries: 5
 
-  # Сервис MySQL
   mysql:
     image: mysql:8.0
     environment:
@@ -29,8 +25,6 @@ services:
     ports:
       - "3307:3306"
     volumes:
-      # Можно добавить SQL-скрипты для инициализации, если нужно
-      # - ./sql/init_mysql.sql:/docker-entrypoint-initdb.d/init.sql
       - mysql_data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
@@ -38,7 +32,6 @@ services:
       timeout: 5s
       retries: 5
 
-  # Сервис Python-приложения
   app:
     build: .
     depends_on:
@@ -47,7 +40,6 @@ services:
       mysql:
         condition: service_healthy
     environment:
-      # Эти строки будут парситься в config.py как JSON
       POSTGRES_CONFIG: >
         {
           "host": "postgres",
@@ -67,7 +59,6 @@ services:
       POSTGRES_SCHEMA: s_sql_dds
       MYSQL_SCHEMA: s_sql_dm
     volumes:
-      # Подключаем текущую директорию, чтобы приложение видело sql/, data-pipeline/ и т.д.
       - .:/app
     command: python main.py
 
