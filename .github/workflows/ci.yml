@@ -19,7 +19,7 @@ jobs:
         run: pip install -r requirements.txt
       
       - name: Run ETL tests
-        run: pytest -v
+        run: pytest --cov=src --cov=tests --cov-report=term-missing --cov-fail-under=95
       
-      - name: Build Docker image
+      - name: Build Docker
         run: docker build -t etl-lab .
