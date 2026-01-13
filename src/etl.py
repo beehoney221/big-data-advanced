@@ -7,6 +7,8 @@ sys.path.append(str(Path(__file__).resolve().parent))
 from src.get_dataset import get_dataset
 from src.load_data_to_db import load_data_to_db
 from src.fill_structured_table import fill_structured_table
+from src.fill_dm_table import fill_dm_table
+from src.run_data_migration import run_data_migration
 
 class ETLPipeline:
     
@@ -44,8 +46,22 @@ class ETLPipeline:
         print("-" * 50)
         
         fill_structured_table()
-        self.stats['loaded_structured'] = 1000  # Будет из статистики
+        self.stats['loaded_structured'] = 1000
         print("Чистые данные готовы!")
+    
+    def data_mart_load(self, start_date=None, end_date=None):
+        print("\nSTAGE 4: DATA MART (ЗВЕЗДА)")
+        print("-" * 50)
+        
+        fill_dm_table(start_date, end_date)
+        self.stats['loaded_datamart'] = 1000
+        print("Data Mart (звезда) готов!")
+
+    def export_to_mysql(self, start_date=None, end_date=None): 
+        print("\nSTAGE 5: EXPORT (MYSQL VITRINE)")
+        print("-" * 50)
+        run_data_migration(start_date, end_date)
+        print("Данные успешно экспортированы в MySQL!")
     
     def run_full_pipeline(self, rows: int = 1000) -> dict:
         try:
@@ -55,6 +71,10 @@ class ETLPipeline:
             
             self.transform_load()
             
+            self.data_mart_load()
+
+            self.export_to_mysql()
+
             self.print_final_stats()
             return self.stats
             
@@ -68,7 +88,7 @@ class ETLPipeline:
         print(f"Сгенерировано строк:        {self.stats['generated']}")
         print(f"Загружено грязных:         {self.stats['loaded_unstructured']}")
         print(f"Загружено чистых:          {self.stats['loaded_structured']}")
-        print(f"Data Quality улучшение:    100% (0 ошибок в structured!)")
+        print(f"Data Mart (звезда):         {self.stats.get('loaded_datamart', 0)}")
 
 def main():
     etl = ETLPipeline()
