@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-
 from pathlib import Path
 import sys
 sys.path.append(str(Path(__file__).resolve().parent))
@@ -9,6 +7,7 @@ from src.load_data_to_db import load_data_to_db
 from src.fill_structured_table import fill_structured_table
 from src.fill_dm_table import fill_dm_table
 from src.run_data_migration import run_data_migration
+from src.run_dq_checks import run_dq_checks
 
 class ETLPipeline:
     
@@ -18,7 +17,8 @@ class ETLPipeline:
             'generated': 0,
             'loaded_unstructured': 0,
             'loaded_structured': 0,
-            'anomalies_fixed': 0
+            'anomalies_fixed': 0,
+            'loaded_datamart': 0
         }
     
     def extract(self, rows: int = 1000):
@@ -62,7 +62,13 @@ class ETLPipeline:
         print("-" * 50)
         run_data_migration(start_date, end_date)
         print("Данные успешно экспортированы в MySQL!")
-    
+
+    def run_quality_checks(self):
+        print("\nSTAGE 6: DATA QUALITY CHECKS")
+        print("-" * 50)
+        run_dq_checks()
+        print("Проверки качества данных выполнены!")
+
     def run_full_pipeline(self, rows: int = 1000) -> dict:
         try:
             df = self.extract(rows)
@@ -74,6 +80,8 @@ class ETLPipeline:
             self.data_mart_load()
 
             self.export_to_mysql()
+
+            self.run_quality_checks()
 
             self.print_final_stats()
             return self.stats
